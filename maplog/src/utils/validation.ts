@@ -1,0 +1,97 @@
+import {Gender} from '@/types/domain';
+
+type UserInfomation = {
+  email: string;
+  password: string;
+};
+
+function validateUser(values: UserInfomation) {
+  const errors = {
+    email: '',
+    password: '',
+  };
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    errors.email = '올바른 이메일 형식이 아닙니다.';
+  }
+  if (values.password.length < 8 || values.password.length > 20) {
+    errors.password = '비밀번호는 8~20자 사이로 입력해주세요.';
+  }
+
+  return errors;
+}
+
+function validateLogin(values: UserInfomation) {
+  return validateUser(values);
+}
+
+function validateSignup(
+  values: UserInfomation & {
+    passwordConfirm: string;
+    nickname: string;
+    age: string;
+    gender: Gender | null;
+    address: string;
+  },
+) {
+  const errors = validateUser(values);
+  const signupErrors = {
+    ...errors,
+    passwordConfirm: '',
+    nickname: '',
+    age: '',
+    gender: '',
+    address: '',
+  };
+  if (values.password !== values.passwordConfirm) {
+    signupErrors.passwordConfirm = '비밀번호가 일치하지않습니다.';
+  }
+  if (values.age && !/^\d+$/.test(values.age)) {
+    signupErrors.age = '나이는 숫자만 입력 가능합니다.';
+  }
+
+  return signupErrors;
+}
+
+function validateAddPost(values: {title: string}) {
+  const errors = {
+    title: '',
+    description: '',
+    date: '',
+    color: '',
+    score: '',
+    isSNS: '',
+  };
+
+  if (values.title.trim() === '') {
+    errors.title = '제목은 1~30자 이내로 입력해주세요.';
+  }
+
+  return errors;
+}
+
+function validateEditProfile(values: {
+  nickname: string;
+  age: string;
+  gender: Gender | null;
+  address: string;
+}) {
+  const errors = {
+    nickname: '',
+    age: '',
+    gender: '',
+    address: '',
+  };
+
+  if (values.nickname.trim() === '') {
+    errors.nickname = '닉네임을 입력해주세요.';
+  }
+
+  if (values.age && !/^\d+$/.test(values.age)) {
+    errors.age = '나이는 숫자만 입력 가능합니다.';
+  }
+
+  return errors;
+}
+
+export {validateLogin, validateSignup, validateAddPost, validateEditProfile};
